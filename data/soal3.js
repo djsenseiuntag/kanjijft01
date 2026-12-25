@@ -1,7 +1,7 @@
 window.SOAL_DATA = window.SOAL_DATA || {};
 window.SOAL_DATA['soal3'] = [
   { no: 1, pertanyaan: '~ことができる', a: 'bisa melakukan', b: 'memberi / menerima jasa', c: 'boleh', d: 'kalau tidak (harus)', e: 'memutuskan untuk', f: 'selagi sedang', jawaban: 'A' },
-  { no: 2, pertanyaan: '~ことがある', a: 'kadang / ada kalanya', b: 'berniat', c: 'karena / padahal', d: 'berpikir untuk', e: 'ingin', f: 'mungkin (perkiraan)', jawaban: 'A' },
+  { no: 2, pertanyaan: '~こともある', a: 'kadang / ada kalanya', b: 'berniat', c: 'karena / padahal', d: 'berpikir untuk', e: 'ingin', f: 'mungkin (perkiraan)', jawaban: 'A' },
   { no: 3, pertanyaan: '~ことにする', a: 'mudah / sulit', b: 'sebaiknya (lakukan)', c: 'mencoba melakukan', d: 'memutuskan untuk', e: 'tetap dalam keadaan', f: 'perubahan yang berlanjut / mendekat', jawaban: 'D' },
   { no: 4, pertanyaan: '~ことになる', a: 'tolong jangan', b: 'terlalu', c: 'sebaiknya (lakukan)', d: 'sudah diputuskan', e: 'sepertinya / katanya', f: 'harus (percakapan)', jawaban: 'D' },
   { no: 5, pertanyaan: '~ようにする', a: 'tolong / silakan', b: 'perintah halus', c: 'menjadi bisa / terbiasa', d: 'minta maaf / terima kasih atas', e: 'berusaha agar', f: 'untuk tujuan', jawaban: 'E' },
@@ -19,7 +19,7 @@ window.SOAL_DATA['soal3'] = [
   { no: 17, pertanyaan: '~でしょう／だろう', a: 'jika / setelah', b: 'tetap dalam keadaan', c: 'terlanjur / selesai tuntas', d: 'mungkin (perkiraan)', e: 'baru saja selesai', f: 'menawarkan bantuan', jawaban: 'D' },
   { no: 18, pertanyaan: '~かもしれない', a: 'mungkin saja', b: 'sedang / kebiasaan / keadaan', c: 'baru saja', d: 'syukurlah', e: 'sampai / paling lambat', f: 'sebaiknya', jawaban: 'A' },
   { no: 19, pertanyaan: '~ほうがいい（辞書形）', a: 'sebaiknya', b: 'boleh', c: 'karena tidak', d: 'karena / padahal', e: 'baru saja selesai', f: 'terlanjur / selesai tuntas', jawaban: 'A' },
-  { no: 20, pertanyaan: '~ところだ（辞書形）', a: 'apakah', b: 'jika / setiap kali', c: 'baru akan', d: 'harus', e: 'mulai tiba-tiba', f: 'tanpa melakukan', jawaban: 'C' },
+  { no: 20, pertanyaan: '~ところだ（辞書形）', a: 'apakah', b: 'kalau / setiap kali', c: 'baru akan', d: 'harus', e: 'mulai tiba-tiba', f: 'tanpa melakukan', jawaban: 'C' },
   { no: 21, pertanyaan: '~だけ／~しか', a: 'hanya', b: 'harus', c: 'baru saja', d: 'perubahan yang berlanjut / mendekat', e: 'sebelum', f: 'mencoba melakukan', jawaban: 'A' },
   { no: 22, pertanyaan: '~なら', a: 'berpikir untuk', b: 'berusaha agar', c: 'ingin (orang ketiga)', d: 'memberi / menerima jasa', e: 'kalau tidak (harus)', f: 'kalau begitu', jawaban: 'F' },
   { no: 23, pertanyaan: '~まで／~までに', a: 'berkata bahwa', b: 'mulai / selesai / terus', c: 'jika / setelah', d: 'sampai / paling lambat', e: 'terlalu', f: 'perintah halus', jawaban: 'D' },
