@@ -1,0 +1,2213 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Tes Online — Bahasa Jepang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Noto Serif JP"', 'serif'],
+              body: ['"DM Sans"', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --bg: #0c0c14;
+        --bg-alt: #111120;
+        --card: #17172c;
+        --border: #272748;
+        --accent: #d94040;
+        --accent-soft: rgba(217, 64, 64, 0.14);
+        --gold: #c9a24e;
+        --fg: #e8e0d4;
+        --fg-dim: #a89e90;
+        --muted: #5e5e7e;
+        --success: #38b764;
+        --danger: #d94040;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        overscroll-behavior-y: none;
+      }
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+        overflow-x: hidden;
+        overscroll-behavior-y: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at 12% 25%, rgba(217, 64, 64, 0.06) 0%, transparent 55%), radial-gradient(ellipse at 88% 75%, rgba(201, 162, 78, 0.05) 0%, transparent 50%),
+          radial-gradient(ellipse at 50% 110%, rgba(217, 64, 64, 0.04) 0%, transparent 40%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Kelopak sakura */
+      .petal {
+        position: fixed;
+        border-radius: 50% 0 50% 50%;
+        pointer-events: none;
+        z-index: 1;
+        animation: petalFall linear infinite;
+      }
+      @keyframes petalFall {
+        0% {
+          transform: translateY(-5vh) rotate(0) translateX(0);
+          opacity: 0;
+        }
+        6% {
+          opacity: 0.55;
+        }
+        50% {
+          transform: translateY(52vh) rotate(360deg) translateX(25px);
+          opacity: 0.35;
+        }
+        94% {
+          opacity: 0.15;
+        }
+        100% {
+          transform: translateY(108vh) rotate(720deg) translateX(-18px);
+          opacity: 0;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+      }
+      .hero-bg-char {
+        position: absolute;
+        font-family: 'Noto Serif JP', serif;
+        font-size: clamp(14rem, 32vw, 26rem);
+        font-weight: 900;
+        color: rgba(217, 64, 64, 0.035);
+        pointer-events: none;
+        user-select: none;
+        line-height: 1;
+      }
+      .hero-title {
+        font-family: 'Noto Serif JP', serif;
+        font-weight: 900;
+        font-size: clamp(2.4rem, 6vw, 4.4rem);
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, var(--fg) 30%, var(--gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* Sticky header tes */
+      .test-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(12, 12, 20, 0.93);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.7rem 1.25rem;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .test-header.visible {
+        display: flex;
+      }
+
+      /* Kartu soal */
+      .q-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.5rem;
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s,
+          opacity 0.5s ease,
+          transform 0.5s ease;
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      .q-card.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .q-card:hover {
+        border-color: rgba(217, 64, 64, 0.28);
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Tombol opsi */
+      .option-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        width: 100%;
+        padding: 0.7rem 0.9rem;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--fg);
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-align: left;
+        font-size: 0.92rem;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .option-btn:hover {
+        background: rgba(255, 255, 255, 0.055);
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .option-btn.selected {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .option-btn.selected .opt-letter {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .option-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .option-btn.correct {
+        background: rgba(56, 183, 100, 0.11);
+        border-color: var(--success);
+        cursor: default;
+      }
+      .option-btn.correct .opt-letter {
+        background: var(--success);
+        color: #fff;
+        border-color: var(--success);
+      }
+      .option-btn.wrong {
+        background: rgba(217, 64, 64, 0.11);
+        border-color: var(--danger);
+        cursor: default;
+      }
+      .option-btn.wrong .opt-letter {
+        background: var(--danger);
+        color: #fff;
+        border-color: var(--danger);
+      }
+      .opt-letter {
+        flex-shrink: 0;
+        width: 27px;
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 0.78rem;
+        transition: all 0.18s ease;
+      }
+
+      /* Progress bar */
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--gold));
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
+
+      /* Score ring */
+      .score-ring-track {
+        fill: none;
+        stroke: var(--border);
+        stroke-width: 8;
+      }
+      .score-ring-fill {
+        fill: none;
+        stroke-width: 8;
+        stroke-linecap: round;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 100;
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 1.5rem;
+        overflow-y: auto;
+      }
+      .modal-overlay.visible {
+        display: flex;
+      }
+      .modal-content {
+        background: var(--bg-alt);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        max-width: 580px;
+        width: 100%;
+        padding: 2rem;
+        animation: modalIn 0.4s ease;
+      }
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95) translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.25rem;
+        z-index: 200;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 0.85rem 1.3rem;
+        color: var(--fg);
+        font-size: 0.88rem;
+        box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5);
+        transform: translateX(130%);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 340px;
+      }
+      .toast.show {
+        transform: translateX(0);
+      }
+
+      /* Input */
+      .input-field {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        color: var(--fg);
+        font-size: 1rem;
+        width: 100%;
+        transition: all 0.2s;
+        outline: none;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .input-field:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .input-field::placeholder {
+        color: var(--muted);
+      }
+
+      /* Tombol */
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 1.8rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .btn-primary:hover {
+        background: #c33636;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 18px rgba(217, 64, 64, 0.3);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .btn-primary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.65rem 1.3rem;
+        font-size: 0.88rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .btn-ghost:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Badge nomor soal */
+      .q-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 0 6px;
+        flex-shrink: 0;
+      }
+
+      /* Timer warning */
+      .timer-warn {
+        animation: timerPulse 1s ease-in-out infinite;
+      }
+      @keyframes timerPulse {
+        0%,
+        100% {
+          color: var(--fg);
+        }
+        50% {
+          color: var(--danger);
+        }
+      }
+
+      /* Pilihan soal */
+      .soal-opt {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem 0.95rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        color: var(--fg);
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.18s ease;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .soal-opt:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .soal-opt.selected {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .soal-opt:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .soal-opt .soal-icon {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        font-family: 'Noto Serif JP', serif;
+        font-weight: 700;
+        transition: all 0.18s ease;
+      }
+      .soal-opt.selected .soal-icon {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* Ruby teks (furigana) */
+      ruby {
+        ruby-position: over;
+        ruby-align: center;
+      }
+      rt {
+        font-family: 'Noto Serif JP', serif;
+        font-size: 0.55em;
+        font-weight: 400;
+        line-height: 2;
+        color: var(--fg);
+        user-select: none;
+      }
+      h3:has(ruby),
+      .option-btn:has(ruby),
+      .font-display:has(ruby) {
+        line-height: 1.9;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--muted);
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+        .petal {
+          display: none;
+        }
+      }
+
+      .learn {
+        display: none;
+        position: relative;
+        z-index: 10;
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 0 1rem 4rem;
+      }
+      .learn-bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .learn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 0.6rem;
+        font-size: 0.82rem;
+      }
+      .chip {
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        padding: 0.3rem 0.75rem;
+        color: var(--fg-dim);
+        background: transparent;
+        cursor: pointer;
+      }
+      .chip.on {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--fg);
+      }
+      .pola {
+        border-bottom: 1px solid var(--border);
+      }
+      .pola summary {
+        display: flex;
+        gap: 0.8rem;
+        align-items: baseline;
+        padding: 0.85rem 0.25rem;
+        cursor: pointer;
+        list-style: none;
+      }
+      .pola summary::-webkit-details-marker {
+        display: none;
+      }
+      .pola summary b {
+        font-family: 'Noto Serif JP', serif;
+        font-size: 1.15rem;
+        color: var(--gold);
+      }
+      .pola summary span {
+        color: var(--fg-dim);
+        font-size: 0.85rem;
+        margin-left: auto;
+        text-align: right;
+      }
+      .contoh {
+        border-left: 3px solid var(--accent);
+        margin: 0 0 1rem 0.25rem;
+        padding: 0.1rem 0 0.1rem 0.9rem;
+      }
+      .contoh .jp {
+        font-family: 'Noto Serif JP', serif;
+        font-size: 1.1rem;
+        line-height: 2.3;
+      }
+      .contoh .id {
+        color: var(--fg-dim);
+        font-size: 0.88rem;
+      }
+      rt {
+        font-size: 0.55em;
+        color: var(--fg-dim);
+        font-weight: 400;
+      }
+      .no-ruby rt {
+        visibility: hidden;
+      }
+      .no-arti .contoh .id,
+      .no-arti .pola summary span {
+        visibility: hidden;
+      }
+      .no-arti .contoh:hover .id,
+      .no-arti .contoh:active .id,
+      .no-arti .pola[open] summary span {
+        visibility: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Kelopak sakura -->
+    <div id="petals" aria-hidden="true"></div>
+
+    <!-- ======== HERO ======== -->
+    <section id="heroSection" class="hero">
+      <div class="hero-bg-char" style="top: 50%; left: 50%; transform: translate(-50%, -55%)">語</div>
+      <div class="relative z-10 text-center max-w-lg mx-auto">
+        <div class="mb-3 text-xs font-semibold tracking-[.22em] uppercase" style="color: var(--accent)"><i class="fas fa-torii-gate mr-2"></i>Tes Online</div>
+        <h2 class="hero-title mb-4">KOSAKATA Bahasa Jepang</h2>
+        <p class="text-base mb-8 leading-relaxed" style="color: var(--fg-dim)">Uji pemahaman kanji dasar bahasa Jepang Anda.<br />Jawab semua pertanyaan dengan memilih opsi yang tepat.</p>
+        <button type="button" class="btn-ghost px-5 py-3 mr-2 mb-2" onclick="openLearn()"><i class="fas fa-book-open mr-2"></i>Belajar Dulu</button>
+        <button id="startBtn" class="btn-primary text-base px-7 py-3" onclick="startTest()"><i class="fas fa-play mr-2"></i>Mulai Tes</button>
+        <div class="max-w-xs mx-auto mb-4">
+          <input type="text" id="namaInput" class="input-field text-center" placeholder="Masukkan nama Anda..." autocomplete="off" aria-label="Nama peserta" />
+        </div>
+        <div class="max-w-xs mx-auto mb-5 text-left">
+          <div class="text-xs font-semibold tracking-[.18em] uppercase mb-2 text-center" style="color: var(--fg-dim)"><i class="fas fa-layer-group mr-2"></i>Pilih Soal</div>
+          <div id="soalPicker" class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Pilih soal"></div>
+        </div>
+        <div class="text-sm mb-7 flex items-center justify-center gap-4" style="color: var(--muted)">
+          <span><i class="fas fa-clock mr-1"></i><span id="limitShow">60</span> menit</span>
+          <span style="color: var(--border)">|</span>
+          <span><i class="fas fa-list-ol mr-1"></i><span id="countShow">-</span> soal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== BELAJAR ======== -->
+    <main id="learnSection" class="learn">
+      <div class="learn-bar">
+        <div class="flex items-center gap-2 mb-2">
+          <button class="btn-ghost" onclick="closeLearn()"><i class="fas fa-arrow-left mr-1"></i>Kembali</button>
+          <h2 class="font-display font-bold flex-1 text-center" style="color: var(--gold)">Belajar Pola Kalimat</h2>
+        </div>
+        <input type="search" id="cariPola" class="input-field" placeholder="Cari pola, arti, atau contoh" aria-label="Cari pola" oninput="renderPola()" />
+        <div class="learn-row" id="katBox"></div>
+        <div class="learn-row">
+          <button class="chip on" aria-pressed="true" onclick="toggleView(this, 'no-ruby')">Furigana</button>
+          <button class="chip on" aria-pressed="true" onclick="toggleView(this, 'no-arti')">Terjemahan</button>
+          <button class="chip" onclick="openAll()">Buka/tutup semua</button>
+          <span id="polaCount" style="margin-left: auto; color: var(--muted)"></span>
+        </div>
+      </div>
+      <div id="polaList"></div>
+    </main>
+
+    <!-- ======== STICKY TEST HEADER ======== -->
+    <header id="testHeader" class="test-header">
+      <div class="font-display font-bold text-sm" style="color: var(--gold)">
+        <i class="fas fa-torii-gate mr-1" style="color: var(--accent)"></i> Tes Bahasa Jepang <span id="soalLabelHdr" style="color: var(--fg-dim); font-weight: 500"></span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div style="color: var(--fg-dim)">
+          <i class="fas fa-check-circle mr-1" style="color: var(--success)"></i>
+          <span id="answeredN">0</span>/<span id="totalN">220</span>
+        </div>
+        <div class="h-4 w-px" style="background: var(--border)"></div>
+        <div id="timerBox" class="font-mono font-semibold tabular-nums"><i class="fas fa-hourglass-half mr-1"></i><span id="timerTxt">30:00</span></div>
+      </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div id="progressWrap" class="sticky top-[51px] z-40 h-1" style="background: var(--border); display: none">
+      <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- ======== QUESTIONS ======== -->
+    <main id="testSection" class="relative z-10 max-w-2xl mx-auto px-4 py-8" style="display: none">
+      <div id="qContainer" class="space-y-5"></div>
+      <div class="text-center mt-10 mb-20">
+        <button id="submitBtn" class="btn-primary text-lg px-9 py-3" onclick="confirmSubmit()"><i class="fas fa-paper-plane mr-2"></i>Selesai &amp; Kirim</button>
+        <p class="mt-3 text-sm" style="color: var(--muted)">Pastikan semua soal sudah dijawab sebelum mengirim</p>
+      </div>
+    </main>
+
+    <!-- ======== KONFIRMASI MODAL ======== -->
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi">
+      <div class="modal-content text-center">
+        <div class="text-4xl mb-3"><i class="fas fa-circle-question" style="color: var(--gold)"></i></div>
+        <h2 class="text-xl font-bold mb-2">Kirim Jawaban?</h2>
+        <p class="mb-1" style="color: var(--fg-dim)" id="confirmMsg"></p>
+        <p class="mb-6 text-sm" style="color: var(--muted)">Setelah dikirim, jawaban tidak dapat diubah.</p>
+        <div class="flex gap-3 justify-center">
+          <button class="btn-ghost" onclick="closeConfirm()">Batal</button>
+          <button class="btn-primary" onclick="submitTest()"><i class="fas fa-check mr-1"></i>Ya, Kirim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== HASIL MODAL ======== -->
+    <div id="resultModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Hasil tes">
+      <div class="modal-content">
+        <div class="text-center mb-5">
+          <h2 class="text-2xl font-bold mb-1">Hasil Tes</h2>
+          <p style="color: var(--fg-dim)" id="resName"></p>
+        </div>
+        <div class="flex justify-center mb-5">
+          <div class="relative" style="width: 150px; height: 150px">
+            <svg viewBox="0 0 120 120" width="150" height="150">
+              <circle class="score-ring-track" cx="60" cy="60" r="54" />
+              <circle id="scoreRing" class="score-ring-fill" cx="60" cy="60" r="54" stroke="var(--accent)" stroke-dasharray="339.292" stroke-dashoffset="339.292" transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <div id="scorePct" class="text-3xl font-bold" style="color: var(--fg)">0%</div>
+              <div class="text-xs" style="color: var(--muted)">Skor</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center gap-8 mb-6 text-sm">
+          <div class="text-center">
+            <div id="resCorrect" class="text-2xl font-bold" style="color: var(--success)">0</div>
+            <div style="color: var(--muted)">Benar</div>
+          </div>
+          <div class="text-center">
+            <div id="resWrong" class="text-2xl font-bold" style="color: var(--danger)">0</div>
+            <div style="color: var(--muted)">Salah</div>
+          </div>
+          <div class="text-center">
+            <div id="resEmpty" class="text-2xl font-bold" style="color: var(--muted)">0</div>
+            <div style="color: var(--muted)">Kosong</div>
+          </div>
+        </div>
+        <h3 class="font-semibold mb-3 text-xs uppercase tracking-widest" style="color: var(--fg-dim)"><i class="fas fa-list-check mr-1"></i> Pembahasan</h3>
+        <div id="reviewBox" class="space-y-3 max-h-[46vh] overflow-y-auto pr-1 mb-6"></div>
+        <div class="text-center">
+          <button class="btn-primary" onclick="closeResult()"><i class="fas fa-arrow-rotate-left mr-2"></i>Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"><span id="toastMsg"></span></div>
+
+    <script>
+      /* DATA BELAJAR — format ruby: {漢字|かんじ} */
+      const POLA_DATA = [
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ことができる',
+          arti: 'bisa',
+          contoh: [
+            ['{私|わたし}は{漢字|かんじ}を{読|よ}むことができます。', 'Saya bisa membaca kanji.'],
+            ['オンラインで{切符|きっぷ}を{買|か}うことができる。', 'Bisa membeli tiket secara online.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～こともある',
+          arti: 'kadang',
+          contoh: [
+            ['{朝|あさ}ご{飯|はん}を{食|た}べないこともある。', 'Kadang saya tidak sarapan.'],
+            ['{週末|しゅうまつ}に{仕事|しごと}をすることもあります。', 'Ada kalanya saya bekerja di akhir pekan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ことにする',
+          arti: 'memutuskan [sendiri]',
+          contoh: [
+            ['{毎日運動|まいにちうんどう}することにしました。', 'Saya sudah memutuskan berolahraga setiap hari.'],
+            ['{来年|らいねん}、{日本|にほん}へ{留学|りゅうがく}することにします。', 'Saya memutuskan kuliah di Jepang tahun depan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ことになる',
+          arti: 'diputuskan/menjadi [faktor lain]',
+          contoh: [
+            ['{来月|らいげつ}、{大阪|おおさか}に{転勤|てんきん}することになりました。', 'Sudah diputuskan saya dipindahtugaskan ke Osaka bulan depan.'],
+            ['{会議|かいぎ}は{金曜日|きんようび}に{行|おこな}うことになった。', 'Rapat diputuskan diadakan hari Jumat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ようにする',
+          arti: 'berusaha agar',
+          contoh: [
+            ['{毎朝早|まいあさはや}く{起|お}きるようにしています。', 'Saya berusaha bangun pagi setiap hari.'],
+            ['{約束|やくそく}の{時間|じかん}に{遅|おく}れないようにする。', 'Saya berusaha tidak terlambat dari janji.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ようになる',
+          arti: 'menjadi bisa/terbiasa',
+          contoh: [
+            ['{日本語|にほんご}が{少|すこ}し{話|はな}せるようになりました。', 'Saya sudah bisa berbicara bahasa Jepang sedikit.'],
+            ['{弟|おとうと}は{野菜|やさい}を{食|た}べるようになった。', 'Adik laki-laki saya sekarang mau makan sayur.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～つもりだ',
+          arti: 'berniat',
+          contoh: [
+            ['{今年|ことし}はお{金|かね}を{貯|た}めるつもりだ。', 'Tahun ini saya berniat menabung.'],
+            ['{卒業|そつぎょう}したら、{日本|にほん}で{働|はたら}くつもりです。', 'Setelah lulus, saya berniat bekerja di Jepang.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～予定だ',
+          arti: 'berencana',
+          contoh: [
+            ['{来週|らいしゅう}、{京都|きょうと}へ{行|い}く{予定|よてい}です。', 'Minggu depan saya berencana pergi ke Kyoto.'],
+            ['{飛行機|ひこうき}は{九時|くじ}に{着|つ}く{予定|よてい}だ。', 'Pesawat dijadwalkan tiba pukul sembilan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～前に',
+          arti: 'sebelum',
+          contoh: [
+            ['{寝|ね}る{前|まえ}に{歯|は}を{磨|みが}きます。', 'Saya menyikat gigi sebelum tidur.'],
+            ['{出|で}かける{前|まえ}に{天気|てんき}を{調|しら}べる。', 'Saya mengecek cuaca sebelum keluar.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～のが好き／上手／下手',
+          arti: 'suka / pandai / buruk dalam',
+          contoh: [
+            ['{私|わたし}は{料理|りょうり}を{作|つく}るのが好きです。', 'Saya suka memasak.'],
+            ['{兄|あに}は{絵|え}を{描|か}くのが{上手|じょうず}だ。', 'Kakak pandai menggambar.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～な',
+          arti: 'larangan',
+          contoh: [
+            ['ここにごみを{捨|す}てるな。', 'Jangan buang sampah di sini!'],
+            ['{危|あぶ}ないから、{入|はい}るな。', 'Berbahaya, jangan masuk!'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～と',
+          arti: 'kalau/jika/setiap kali',
+          contoh: [
+            ['このボタンを{押|お}すと、ドアが{開|ひら}く。', 'Jika tombol ini ditekan, pintu terbuka.'],
+            ['{春|はる}になると、{桜|さくら}が{咲|さ}きます。', 'Setiap musim semi tiba, sakura mekar.'],
+            ['この{道|みち}を100メートルまっすぐ{行|い}くと、{銀行|ぎんこう}があります', 'Kalau terus 100 meter lurus menyusuri jalan ini, ada bank'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ために',
+          arti: 'untuk tujuan',
+          contoh: [
+            ['{家|いえ}を{買|か}うために、{貯金|ちょきん}しています。', 'Saya menabung untuk membeli rumah.'],
+            ['{健康|けんこう}を{守|まも}るために、よく{寝|ね}る。', 'Saya cukup tidur untuk menjaga kesehatan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～はずだ',
+          arti: 'seharusnya',
+          contoh: [
+            ['{荷物|にもつ}は{明日届|あしたとど}くはずです。', 'Paketnya seharusnya sampai besok.'],
+            ['{彼|かれ}はもう{起|お}きているはずだ。', 'Dia seharusnya sudah bangun.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～そうだ',
+          arti: 'katanya',
+          contoh: [
+            ['{天気予報|てんきよほう}によると、{明日|あした}は{雨|あめ}が{降|ふ}るそうだ。', 'Menurut prakiraan cuaca, katanya besok hujan.'],
+            ['あの{店|みせ}は{来月閉|らいげつし}まるそうです。', 'Katanya toko itu tutup bulan depan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～らしい',
+          arti: 'sepertinya/katanya',
+          contoh: [
+            ['{田中|たなか}さんは{会社|かいしゃ}を{辞|や}めるらしい。', 'Katanya Tanaka akan berhenti dari perusahaan.'],
+            ['この{町|まち}には{古|ふる}いお{寺|てら}があるらしい。', 'Sepertinya di kota ini ada kuil tua.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～でしょう／だろう',
+          arti: 'mungkin',
+          contoh: [
+            ['{明日|あした}は{晴|は}れるでしょう。', 'Besok mungkin cerah.'],
+            ['{彼|かれ}はたぶん{来|こ}ないだろう。', 'Dia mungkin tidak datang.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～かもしれない',
+          arti: 'mungkin saja',
+          contoh: [
+            ['{午後|ごご}は{雪|ゆき}が{降|ふ}るかもしれない。', 'Siang nanti bisa jadi turun salju.'],
+            ['{財布|さいふ}を{電車|でんしゃ}に{忘|わす}れたかもしれません。', 'Mungkin dompet saya tertinggal di kereta.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ほうがいい',
+          arti: 'sebaiknya',
+          contoh: [
+            ['{野菜|やさい}をたくさん{食|た}べるほうがいい。', 'Sebaiknya makan banyak sayur.'],
+            ['{道|みち}が{混|こ}むから、{電車|でんしゃ}で{行|い}くほうがいいです。', 'Jalan macet, sebaiknya naik kereta.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～ところだ',
+          arti: 'baru akan',
+          contoh: [
+            ['これから出かけるところです。', 'Saya baru akan berangkat.'],
+            ['今から{勉強|べんきょう}するところだ。', 'Saya baru mau mulai belajar.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～なら',
+          arti: 'kalau',
+          contoh: [
+            ['{日本|にほん}へ{行|い}くなら、{春|はる}がいいです。', 'Kalau mau ke Jepang, musim semi bagus.'],
+            ['{日本語|にほんご}を{勉強|べんきょう}するなら、{言葉|ことば}から始めたほうがいいです', 'Kalau mau belajar bahasa Jepang, sebaiknya mulai dari kosakata dasar.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～{間|あいだ}に',
+          arti: 'selama',
+          contoh: [
+            ['{母|はは}が{寝|ね}ている{間|あいだ}に、{掃除|そうじ}した。', 'Saya bersih-bersih selagi ibu tidur.'],
+            ['{日本|にほん}にいる{間|あいだ}に、{富士山|ふじさん}に{登|のぼ}りたい。', 'Selama di Jepang, saya ingin mendaki Gunung Fuji.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Kamus (辞書形)',
+          pola: '～か／～かどうか',
+          arti: 'apakah',
+          contoh: [
+            ['{会議|かいぎ}が{何時|なんじ}に{始|はじ}まるか{知|し}っていますか。', 'Tahukah Anda rapat mulai pukul berapa?'],
+            ['{彼|かれ}が{来|く}るかどうか{分|わ}かりません。', 'Saya tidak tahu apakah dia datang.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～たい',
+          arti: 'ingin',
+          contoh: [
+            ['{冷|つめ}たい{水|みず}が{飲|の}みたいです。', 'Saya ingin minum air dingin.'],
+            ['いつか{北海道|ほっかいどう}へ{行|い}きたい。', 'Suatu saat saya ingin ke Hokkaido.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～たいと思う',
+          arti: 'berpikir ingin',
+          contoh: [
+            ['{将来|しょうらい}、{先生|せんせい}になりたいと{思|おも}います。', 'Kelak saya ingin menjadi guru.'],
+            ['もっと{日本|にほん}の{文化|ぶんか}を{学|まな}びたいと{思|おも}う。', 'Saya ingin lebih banyak mempelajari budaya Jepang.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～ながら',
+          arti: 'sambil',
+          contoh: [
+            ['{音楽|おんがく}を{聞|き}きながら{勉強|べんきょう}する。', 'Belajar sambil mendengarkan musik.'],
+            ['{歩|ある}きながら{電話|でんわ}しないでください。', 'Jangan menelepon sambil berjalan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～に行く／来る',
+          arti: 'untuk',
+          contoh: [
+            ['デパートへ{靴|くつ}を{買|か}いに{行|い}きます。', 'Saya pergi ke mal untuk membeli sepatu.'],
+            ['{友達|ともだち}が{家|いえ}へ{遊|あそ}びに{来|き}た。', 'Teman datang ke rumah untuk main.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～ましょう',
+          arti: 'ayo',
+          contoh: [
+            ['{一緒|いっしょ}に{昼|ひる}ご{飯|はん}を{食|た}べましょう。', 'Ayo makan siang bersama.'],
+            ['{駅|えき}の{前|まえ}で{会|あ}いましょう。', 'Ayo bertemu di depan stasiun.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～ませんか',
+          arti: 'maukah',
+          contoh: [
+            ['{今晩|こんばん}、{映画|えいが}を{見|み}ませんか。', 'Maukah menonton film malam ini?'],
+            ['{少|すこ}し{休|やす}みませんか。', 'Bagaimana kalau istirahat sebentar?'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～やすい／にくい',
+          arti: 'mudah/sulit',
+          contoh: [
+            ['このペンは{書|か}きやすいです。', 'Pena ini enak dipakai menulis.'],
+            ['この{漢字|かんじ}は{覚|おぼ}えにくい。', 'Kanji ini sulit diingat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～すぎる',
+          arti: 'terlalu; kebanyakan',
+          contoh: [
+            ['{昨日|きのう}は{食べ|たべ}すぎました。', 'Kemarin saya terlalu banyak makan.'],
+            ['この{問題|もんだい}は{難|むずか}しすぎる。', 'Soal ini terlalu sulit.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～方',
+          arti: 'cara',
+          contoh: [
+            ['この{漢字|かんじ}の{読|よ}み{方|かた}を{教|おし}えてください。', 'Tolong ajarkan cara membaca kanji ini.'],
+            ['{箸|はし}の{使|つか}い{方|かた}を{練習|れんしゅう}する。', 'Berlatih cara memakai sumpit.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～始める／終わる／続ける',
+          arti: 'mulai~/selesai~/ berlanjut~',
+          contoh: [
+            ['{去年|きょねん}から{日本語|にほんご}を{習|なら}い{始|はじ}めた。', 'Saya mulai belajar bahasa Jepang sejak tahun lalu.'],
+            ['本を{読|よ}み{終|お}わってから、{二時間走|にじかんはし}り{続|つづ}けました。', 'Setelah selesai membaca buku, saya terus berlari selama dua jam.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～出す',
+          arti: 'tiba-tiba mulai',
+          contoh: [
+            ['{急|きゅう}に{雨|あめ}が{降|ふ}り{出|だ}した。', 'Tiba-tiba hujan turun.'],
+            ['{赤|あか}ちゃんが{突然泣|とつぜんな}き{出|だ}しました。', 'Bayi itu tiba-tiba menangis.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～なさい',
+          arti: 'perintah halus; ~lah',
+          contoh: [
+            ['{早|はや}く{起|お}きなさい。', 'Cepat bangunlah.'],
+            ['{宿題|しゅくだい}をしなさい。', 'Kerjakan PR-mu.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～そうだ',
+          arti: 'kelihatannya',
+          contoh: [
+            ['{会議|かいぎ}は{今|いま}、{終|お}わりそうです。', 'Rapat kelihatannya mau selesai.'],
+            ['{今|いま}にも{雨|あめ}が{降|ふ}りそうです。', 'Kelihatannya sebentar lagi hujan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～ましょうか',
+          arti: 'tawaran',
+          contoh: [
+            ['{荷物|にもつ}を{持|も}ちましょうか。', 'Mau saya bawakan barangnya?'],
+            ['{窓|まど}を{開|あ}けましょうか。', 'Mau saya bukakan jendelanya?'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ます (語幹)',
+          pola: '～たがる',
+          arti: '‘keinginan’ orang ketiga',
+          contoh: [
+            ['妹はアイスを食べたがっている。', 'Adik perempuan saya ingin makan es krim.'],
+            ['子供は外で遊びたがる。', 'Anak-anak selalu ingin bermain di luar.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～ている',
+          arti: 'sedang; status; pekerjaan; kebiasaan',
+          contoh: [
+            ['父は今、{新聞|しんぶん}を読んでいます。', 'Ayah sedang membaca koran. (sedang)'],
+            ['{姉|あね}は{結婚|けっこん}しています。', 'Kakak perempuan saya sudah menikah. (status)'],
+            ['{一週間一回|いっしゅうかんいっかい}ジョギングしています', 'Saya joging seminggu sekali (kebiasaan)'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てある',
+          arti: 'dalam keadaan; sudah dilakukan',
+          contoh: [
+            ['{壁|かべ}に{地図|ちず}が{貼|は}ってあります。', 'Di dinding tertempel peta.'],
+            ['ホテルはもう{予約|よやく}してあります。', 'Hotel sudah dipesan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～ておく',
+          arti: 'persiapan dulu; biarkan; lagi',
+          contoh: [
+            ['{旅行|りょこう}の{前|まえ}に{切符|きっぷ}を{買|か}っておきます。', 'Saya membeli dulu tiket sebelum bepergian.'],
+            ['{暑|あつ}いから、{窓|まど}を{開|あ}けておいてください。', 'Panas, biarkan jendelanya terbuka.'],
+            ['{食|た}べてから、{皿|さら}を{洗|あら}っておいてね、', 'Setelah makan cuci lagi piringnya ya.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てしまう',
+          arti: 'terlanjur, tanpa sengaja; sudah selesai; rasa penyesalan',
+          contoh: [
+            ['{車|くるま}の{鍵|かぎ}をなくしてしまった。', 'Saya kehilangan kunci mobil (tanpa sengaja).'],
+            ['この{本|ほん}は{一日|いちにち}で{読|よ}んでしまいました。', 'Buku ini saya baca selesai dalam sehari.'],
+            ['先生、{宿題|しゅくだい}のことを{忘|わす}れてしまってどうもすみません。', 'Maaf Pak, saya lupa tugasnya.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てみる',
+          arti: 'mencoba',
+          contoh: [
+            ['この{服|ふく}を{着|き}てみてもいいですか。', 'Boleh saya coba baju ini?'],
+            ['{納豆|なっとう}を{食|た}べてみた。', 'Saya mencoba makan natto.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～ていく／てくる',
+          arti: 'terus berlalu; hingga kini',
+          contoh: [
+            ['これからも{日本語|にほんご}を{勉強|べんきょう}していきます。', 'Ke depannya saya akan terus belajar bahasa Jepang.'],
+            ['だんだん{寒|さむ}くなってきた。', 'Makin lama makin dingin. (semakin ke sini semakin dingin)'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てあげる／くれる／もらう',
+          arti: 'me~kan; di~kan',
+          contoh: [
+            ['彼は妹さんにお金を送ってあげます。', 'Dia mengirimkan adik perempuannya uang.'],
+            ['{友達|ともだち}が{宿題|しゅくだい}を{手伝|てつだ}ってくれた。', 'Teman membantu saya mengerjakan PR.'],
+            ['{私|わたし}は{田中|たなか}さんに{作文|さくぶん}を{直|なお}してもらいました。', 'Saya dikoreksikan karangan oleh Tanaka.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てください',
+          arti: 'tolong/silakan',
+          contoh: [
+            ['もう{一度言|いちどい}ってください。', 'Tolong ucapkan sekali lagi.'],
+            ['どうぞ、{座|すわ}ってください。', 'Silakan duduk.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てもいい',
+          arti: 'boleh',
+          contoh: [
+            ['ここで{写真|しゃしん}を{撮|と}ってもいいですか。', 'Bolehkah memotret di sini?'],
+            ['今日は{早|はや}く{帰|かえ}ってもいい。', 'Hari ini boleh pulang cepat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てはいけない／だめ',
+          arti: 'jangan; tidak boleh',
+          contoh: [
+            ['ここに{車|くるま}を{止|と}めてはいけません。', 'Dilarang parkir di sini.'],
+            ['{授業中|じゅぎょうちゅう}に{寝|ね}てはだめだ。', 'Tidak boleh tidur saat pelajaran.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てから',
+          arti: 'setelah',
+          contoh: [
+            ['{手|て}を{洗|あら}ってから、{食|た}べます。', 'Makan setelah cuci tangan.'],
+            ['{日本|にほん}に{来|き}てから、{自分|じぶん}で{料理|りょうり}を{始|はじ}めた。', 'Sejak datang ke Jepang, saya mulai memasak sendiri.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～ても',
+          arti: 'meskipun',
+          contoh: [
+            ['{雨|あめ}が{降|ふ}っても、{出|で}かけます。', 'Meskipun hujan, saya tetap pergi.'],
+            ['いくら{考|かんが}えても、{分|わ}からない。', 'Sebanyak apa pun dipikirkan, tetap tidak paham.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てほしい',
+          arti: 'ingin orang lain melakukan',
+          contoh: [
+            ['母に{長生|ながい}きしてほしい。', 'Saya ingin ibu panjang umur.'],
+            ['もう少しゆっくり話してほしいです。', 'Saya ingin Anda berbicara lebih pelan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てもらえませんか／いただけませんか',
+          arti: 'meminta dengan lebih sopan',
+          contoh: [
+            ['{写真|しゃしん}を{撮|と}ってもらえませんか。', 'Bisakah tolong fotokan?'],
+            ['この{書類|しょるい}を{確認|かくにん}していただけませんか。', 'Berkenankah Anda memeriksa dokumen ini?'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てよかった',
+          arti: 'syukurlah',
+          contoh: [
+            ['{試験|しけん}に{合格|ごうかく}できてよかった。', 'Syukurlah bisa lulus ujian.'],
+            ['あなたに{会|あ}えてよかったです。', 'Senang bisa bertemu Anda.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～てすみません／ありがとう',
+          arti: 'maaf / terima kasih',
+          contoh: [
+            ['{遅|おく}れてすみません。', 'Maaf saya terlambat.'],
+            ['{手伝|てつだ}ってくれてありがとう。', 'Terima kasih sudah membantu.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～て、～',
+          arti: 'menyambung: dan; memudian; lalu',
+          contoh: [
+            ['{朝起|あさお}きて、{顔|かお}を{洗|あら}います。', 'Bangun pagi, lalu cuci muka.'],
+            ['{駅|えき}で{友達|ともだち}に{会|あ}って、{一緒|いっしょ}に{昼|ひる}ご{飯|はん}を{食|た}べました。', 'Di stasiun bertemu teman, lalu makan siang bersama.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk て (て形)',
+          pola: '～ている間に',
+          arti: 'selagi',
+          contoh: [
+            ['{雨|あめ}が{降|ふ}っている{間|あいだ}に、{昼寝|ひるね}した。', 'Saya tidur siang selagi hujan.'],
+            ['{私|わたし}が{料理|りょうり}している{間|あいだ}に、{夫|おっと}は{洗濯|せんたく}した。', 'Selagi saya memasak, suami mencuci pakaian.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たことがある',
+          arti: 'pernah',
+          contoh: [
+            ['{日本|にほん}へ{行|い}ったことがあります。', 'Saya pernah ke Jepang.'],
+            ['{馬|うま}に{乗|の}ったことがない。', 'Saya belum pernah naik kuda.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たほうがいい',
+          arti: 'sebaiknya',
+          contoh: [
+            ['{病気|びょうき}なら{薬|くすり}を{飲|の}んだほうがいいですよ。', 'Sebaiknya kamu minum obat kalau sakit.'],
+            ['{今日|きょう}は{早|はや}く{寝|ね}たほうがいい。', 'Hari ini sebaiknya tidur cepat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たり～たりする',
+          arti: 'menyatakan berbagai perbuatan',
+          contoh: [
+            ['{休|やす}みの{日|ひ}は、{本|ほん}を{読|よ}んだり、{映画|えいが}を{見|み}たりします。', 'Saat hari libur saya membaca buku, menonton film, dan sebagainya.'],
+            ['{旅行|りょこう}の{時|とき}、{色|いろ}んな{観光地|かんこうち}に{行|い}ったり、{食事|しょくじ}したり、{買|か}い{物|もの}したりした。', 'Saat traveling, kami pergi ke berbagai tempat wisata, makan, belanja dan lainnya.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たら',
+          arti: 'seandainya; kalau sudah/setelah',
+          contoh: [
+            ['お{金|かね}があったら、{世界|せかい}を{旅行|りょこう}したい。', 'Kalau punya uang, saya ingin keliling dunia.'],
+            ['日本に{着|つ}いたら、すぐ{電話|でんわ}してください。', 'Telepon segera kalau sudah sampai rumah.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たあとで',
+          arti: 'setelah',
+          contoh: [
+            ['{仕事|しごと}が{終|お}わったあとで、{飲|の}みに{行|い}こう。', 'Setelah selesai kerja, ayo pergi minum.'],
+            ['ご{飯|はん}を{食|た}べたあとで、{薬|くすり}を{飲|の}む。', 'Minum obat setelah makan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たばかりだ',
+          arti: 'baru saja',
+          contoh: [
+            ['{一週間前|いっしゅうかんまえ}に{日本|にほん}に{来|きた}ばかりです。', 'Saya baru saja datang ke Jepang.'],
+            ['この{靴|くつ}は{買|か}ったばかりだ。', 'Sepatu ini baru saya beli.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たところだ',
+          arti: 'baru saja selesai',
+          contoh: [
+            ['今、{駅|えき}に{着|つ}いたところです。', 'Saya baru saja sampai di stasiun.'],
+            ['ちょうど{宿題|しゅくだい}が{終|お}わったところだ。', 'PR saya pas baru saja selesai.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たまま',
+          arti: 'tetap dalam keadaan',
+          contoh: [
+            ['{電気|でんき}をつけたまま{寝|ね}てしまった。', 'Saya ketiduran dalam keadaan lampu menyala.'],
+            ['{靴|くつ}を{履|は}いたまま{入|はい}らないでください。', 'Jangan masuk dengan tetap memakai sepatu.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk た (た形)',
+          pola: '～たらいい',
+          arti: 'sebaiknya',
+          contoh: [
+            ['{分|わ}からなければ、{先生|せんせい}に{聞|き}いたらいい。', 'Kalau tidak paham, sebaiknya tanya guru.'],
+            ['{疲|つか}れたときは、ゆっくり{休|やす}んだらいいですよ。', 'Saat lelah, sebaiknya istirahat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～ないでください',
+          arti: 'tolong jangan',
+          contoh: [
+            ['ここで{煙草|たばこ}を{吸|す}わないでください。', 'Tolong jangan merokok di sini.'],
+            ['私のことを{忘|わす}れないでください。', 'Tolong jangan lupakan saya.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～なくてもいい',
+          arti: 'tidak perlu; tidak usah',
+          contoh: [
+            ['{明日|あした}は{来|こ}なくてもいいです。', 'Besok tidak perlu datang.'],
+            ['{全部食|ぜんぶた}べなくてもいい。', 'Tidak perlu dihabiskan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～なければならない／いけない',
+          arti: 'harus',
+          contoh: [
+            ['{父|ちち}は{重|おも}い{病気|びょうき}にかかって、{毎日薬|まいにちくすり}を{飲|の}まなければならない。', 'Harus minum obat setiap hari.'],
+            ['{九時|くじ}までに{会社|かいしゃ}へ{行|い}かなければいけません。', 'Saya harus sampai kantor paling lambat pukul sembilan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～なくてはいけない／ならない',
+          arti: 'harus',
+          contoh: [
+            ['{約束|やくそく}は{守|まも}らなくてはいけない。', 'Janji harus ditepati.'],
+            ['パスポートを{持|も}っていかなくてはならない。', 'Harus membawa paspor.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～ないほうがいい',
+          arti: 'sebaiknya tidak',
+          contoh: [
+            ['{夜遅|よるおそ}く{寝|ね}ないほうがいい。', 'Sebaiknya tidak tidur larut malam.'],
+            ['{熱|ねつ}があるから、お{風呂|ふろ}に{入|はい}らないほうがいいです。', 'Karena demam, sebaiknya tidak berendam.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～ないで',
+          arti: 'tanpa',
+          contoh: [
+            ['{朝|あさ}ご{飯|はん}を{食|た}べないで{学校|がっこう}へ{行|い}った。', 'Pergi ke sekolah tanpa sarapan.'],
+            ['{辞書|じしょ}を{使|つか}わないで{読|よ}んでみる。', 'Mencoba membaca tanpa kamus.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～なくて',
+          arti: 'karena tidak',
+          contoh: [
+            ['{雨|あめ}が{降|ふ}らなくて、{困|こま}っています。', 'Kami kesulitan karena tidak turun hujan.'],
+            ['{返事|へんじ}が{来|こ}なくて、{心配|しんぱい}した。', 'Saya khawatir karena tidak ada balasan.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～ないと',
+          arti: 'kalau tidak; harus',
+          contoh: [
+            ['{急|いそ}がないと、{電車|でんしゃ}に{遅|おく}れるよ。', 'Kalau tidak cepat, ketinggalan kereta.'],
+            ['もう{帰|かえ}らないと。', 'Saya harus pulang sekarang.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～なきゃ／なくちゃ',
+          arti: 'harus',
+          contoh: [
+            ['{時間|じかん}だよ、もう{寝|ね}なきゃ。', 'Sudah waktunya, harus tidur.'],
+            ['{赤|あか}ちゃんのために{牛乳|ぎゅうにゅう}を{買|か}わなくちゃ。', 'Harus beli susu untuk bayi.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～させる',
+          arti: 'kausatif: menyuruh / membuat / membiarkan',
+          contoh: [
+            ['{母|はは}は{妹|いもうと}に{部屋|へや}を{掃除|そうじ}させた。', 'Ibu menyuruh adik perempuan membersihkan kamar.'],
+            ['{映画|えいが}は{面白|おもしろ}くて、{子供|こども}たちを{笑わ|わらわ}せた。', 'Karena cerita menarik, membuat anak-anak tertawa'],
+            ['{山田|やまだ}さんとは{知合|しりあ}いですので、{直接|ちょくせつ}に{話合|はなしあ}わせてください。', 'Biarkan saya bicara langsung dengan Pak Yamada karena kami sudah saling mengenal'],
+          ],
+        },
+        {
+          kategori: 'Bentuk ない (ない形)',
+          pola: '～れる・られる',
+          arti: 'pasif: di; terjadi pada; bisa',
+          contoh: [
+            ['{子供|こども}の時(とき)、{母|はは}によく{叱|しか}られました。', 'Saat kanak-kanak, saya sering dimarahi ibu'],
+            ['{朝|あさ}ご{飯|はん}は{猫|ねこ}に{食|た}べられました。', 'Sarapan saya dimakan kucing'],
+            ['{足|あし}は{誰|だれ}かに{踏|ふ}まれました。', 'Kaki saya terinjak seseorang di keramaian'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Volisional (意向形)',
+          pola: '～ようと思う',
+          arti: 'berpikir untuk',
+          contoh: [
+            ['{今夜|こんや}は{早|はや}く{寝|ね}ようと{思|おも}う。', 'Saya pikir mau tidur cepat malam ini.'],
+            ['{新|あたら}しいパソコンを{買|か}おうと{思|おも}っています。', 'Saya berpikir untuk membeli komputer baru.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Volisional (意向形)',
+          pola: '～ようと思っている',
+          arti: 'berencana / sedang berniat',
+          contoh: [
+            ['{来年|らいねん}、{車|くるま}の{免許|めんきょ}を{取|と}ろうと{思|おも}っています。', 'Saya berencana mengambil SIM mobil tahun depan.'],
+            ['いつか{自分|じぶん}の{店|みせ}を{開|ひら}こうと{思|おも}っている。', 'Saya berencana suatu saat membuka toko sendiri.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Volisional (意向形)',
+          pola: '～ようとする',
+          arti: 'berusaha / hendak',
+          contoh: [
+            ['{出|で}かけようとしたとき、{電話|でんわ}が{鳴|な}った。', 'Saat hendak keluar, telepon berdering.'],
+            ['{彼|かれ}は{重|おも}い{箱|はこ}を{持|も}ち{上|あ}げようとした。', 'Dia berusaha mengangkat kotak berat.'],
+          ],
+        },
+        {
+          kategori: 'Bentuk Volisional (意向形)',
+          pola: '～よう／おう',
+          arti: 'ayo',
+          contoh: [
+            ['{一緒|いっしょ}に{帰|かえ}ろう。', 'Ayo pulang bareng.'],
+            ['{週末|しゅうまつ}は{海|うみ}へ{行|い}こう。', 'Ayo ke pantai akhir pekan ini.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～らしい',
+          arti: 'katanya; sepertinya',
+          contoh: [
+            ['{駅|えき}の{近|ちか}くに{新|あたら}しい{店|みせ}ができたらしい。', 'Katanya ada toko baru dekat stasiun.'],
+            ['あの{映画|えいが}はとても{面白|おもしろ}いらしい。', 'Sepertinya film itu sangat menarik.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～ようだ／みたいだ',
+          arti: 'tampaknya; sepertinya',
+          contoh: [
+            ['{誰|だれ}も{家|いえ}にいないようだ。', 'Tampaknya tidak ada orang di rumah.'],
+            ['{彼|かれ}は{風邪|かぜ}を{引|ひ}いたみたいだ。', 'Sepertinya dia masuk angin.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～そうだ',
+          arti: 'katanya',
+          contoh: [
+            ['{山田|やまだ}さんは{来月|らいげつ}{結婚|けっこん}するそうだ。', 'Katanya Yamada menikah bulan depan.'],
+            ['{昔|むかし}、ここは{海|うみ}だったそうです。', 'Katanya dulu tempat ini laut.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～と言う',
+          arti: 'berkata',
+          contoh: [
+            ['{彼|かれ}は{明日|あした}は{忙|いそが}しいと{言|い}った。', 'Dia bilang besok sibuk.'],
+            ['{天気|てんき}が{悪|わる}いから{行|い}かないと{言|い}っています。', 'Katanya tidak pergi karena cuaca buruk.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～と思う',
+          arti: 'pikir',
+          contoh: [
+            ['{日本|にほん}で{働|はたら}きながら、{日本語|にほんご}を{勉強|べんきょう}すると{思|おも}います。', 'Menurut saya, sambil bekerja di Jepang, saya belajar bahasa Jepang.'],
+            ['{彼|かれ}はもう{帰|かえ}ったと{思|おも}う。', 'Saya kira dia sudah pulang.'],
+          ],
+        },
+        {
+          kategori: 'Futsūkei (普通形)',
+          pola: '～たら／～ば／～と',
+          arti: 'kalau / kalau / kalau',
+          contoh: [
+            ['{雨|あめ}が{降|ふ}ったら、{出|で}かけません。', 'Kalau hujan, saya tidak pergi.'],
+            ['{時間|じかん}があれば、{映画|えいが}を{見|み}ます。', 'Kalau ada waktu, saya menonton film.'],
+            ['このボタンを{押|お}すと、ドアが{開|あ}きます。', 'Kalau menekan tombol ini, pintu akan terbuka.'],
+          ],
+        },
+      ];
+    </script>
+    <script>
+      /* ==============================================================
+                     KONFIGURASI — Ganti dengan data Google Sheets Anda
+                     ============================================================== */
+      const CONFIG = {
+        // ID dari URL: docs.google.com/spreadsheets/d/INI_ID_NYA/edit
+        SHEET_ID: '1r8XHVBAJTbNtC9rzl7DsgP2Al_4i87eCGLRl_qkHa8g',
+        SHEET_NAME: 'Sheet1',
+        // URL web app Google Apps Script (untuk menyimpan hasil)
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxGI-CfwbAmTNX3TkDHP2QS3VKHBSH7YHUreZu-DbxUlRKpw7CZNcruKBUyGx3Ekvekpg/exec',
+        TIME_LIMIT: 60, // menit
+
+        // Folder tempat file soal berada (relatif terhadap index.html)
+        SOAL_FOLDER: 'data/',
+      };
+
+      /* ==============================================================
+                     DAFTAR SOAL — tambah soal baru cukup dengan menambah baris di sini
+                     --------------------------------------------------------------
+                     id     : harus sama dengan kunci di file soal (SOAL_DATA['soal3'])
+                     label  : nama yang tampil di layar pilihan
+                     file   : nama file di SOAL_FOLDER (berisi window.SOAL_DATA[id] = [...])
+                     sheet  : (opsional) nama sheet Google Sheets untuk soal ini.
+                              Kosongkan/null untuk memakai data file lokal saja.
+                     ============================================================== */
+      const SOAL_LIST = [
+        { id: 'soal3', label: 'Soal 3', desc: 'Arti Pola kalimat', file: 'soal3.js', sheet: null },
+        { id: 'soal4', label: 'Soal 4', desc: 'Bunpou', file: 'soal4.js', sheet: null },
+      ];
+
+      /* ==============================================================
+                     PANDUAN SETUP GOOGLE SHEETS
+                     ==============================================================
+                     1) BUAT SPREADSHEET
+                        - Sheet1 → isi bank soal dengan header:
+                          | * | No | PERTANYAAN | A | B | C | D | Jawaban |
+                        - Buat sheet "Hasil" untuk menyimpan hasil tes
+
+                     2) PUBLISH SHEET (untuk baca soal)
+                        - File > Bagikan > Publikasikan ke web
+                        - Pilih Sheet1, format "Dokumen berenkap"
+                        - Klik Publikasikan
+                        - Salin SHEET_ID dari URL browser
+
+                     3) BUAT APPS SCRIPT (untuk simpan hasil)
+                        - Ekstensi > Apps Script
+                        - Ganti kode default dengan:
+
+                        function doPost(e) {
+                          var ss = SpreadsheetApp.getActiveSpreadsheet();
+                          var sheet = ss.getSheetByName('Hasil');
+                          if (!sheet) {
+                            sheet = ss.insertSheet('Hasil');
+                            sheet.appendRow(['Timestamp','Nama','Skor','Total Soal','Persentase']);
+                          }
+                          var data = JSON.parse(e.postData.contents);
+                          sheet.appendRow([
+                            new Date().toLocaleString('id-ID'),
+                            data.nama, data.skor, data.total, data.persentase + '%'
+                          ]);
+                          return ContentService.createTextOutput(
+                            JSON.stringify({status:'success'})
+                          ).setMimeType(ContentService.MimeType.JSON);
+                        }
+
+                        function doGet() {
+                          return ContentService.createTextOutput('API aktif');
+                        }
+
+                        - Deploy > New deployment > Web app
+                        - Execute as: Me | Who has access: Anyone
+                        - Deploy, salin URL ke CONFIG.APPS_SCRIPT_URL
+                     ============================================================== */
+
+      /* ==============================================================
+                     DATA FALLBACK — Jika Google Sheets tidak tersedia
+                     ============================================================== */
+
+      /* ==============================================================
+                     STATE
+                     ============================================================== */
+      let questions = [];
+      let userAnswers = {};
+      let timerInterval = null;
+      let timeLeft = 0;
+      let testActive = false;
+      let selectedSoal = null;
+
+      /* ==============================================================
+                     FETCH SOAL DARI GOOGLE SHEETS
+                     ============================================================== */
+      function loadSoalData(soal) {
+        // Muat file soal sesuai pilihan (sekali saja, lalu di-cache di window.SOAL_DATA)
+        return new Promise((resolve, reject) => {
+          window.SOAL_DATA = window.SOAL_DATA || {};
+          if (window.SOAL_DATA[soal.id]) return resolve(window.SOAL_DATA[soal.id]);
+          const sc = document.createElement('script');
+          sc.src = CONFIG.SOAL_FOLDER + soal.file;
+          sc.onload = () => (window.SOAL_DATA[soal.id] ? resolve(window.SOAL_DATA[soal.id]) : reject(new Error('Data ' + soal.id + ' tidak ditemukan di ' + soal.file)));
+          sc.onerror = () => reject(new Error('Gagal memuat ' + sc.src));
+          document.head.appendChild(sc);
+        });
+      }
+
+      async function fetchQuestions(soal, local) {
+        // Tanpa sheet khusus → pakai data lokal file soal
+        if (!CONFIG.SHEET_ID || !soal.sheet) {
+          return local;
+        }
+        try {
+          const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(soal.sheet)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const txt = await res.text();
+          const m = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+          if (!m) throw new Error('Format gviz tidak dikenali');
+          const json = JSON.parse(m[1]);
+          const cols = json.table.cols.map((c) => (c.label || '').toUpperCase().trim());
+          const rows = json.table.rows;
+          if (!rows || !rows.length) throw new Error('Sheet kosong');
+
+          // Peta kolom
+          const idx = {};
+          ['NO', 'PERTANYAAN', 'A', 'B', 'C', 'D', 'E', 'F', 'JAWABAN'].forEach((k) => {
+            const i = cols.indexOf(k);
+            if (i >= 0) idx[k] = i;
+          });
+
+          const parsed = [];
+          rows.forEach((r, i) => {
+            const v = (c) => (r.c[c] && r.c[c].v != null ? String(r.c[c].v).trim() : '');
+            const pertanyaan = idx.PERTANYAAN !== undefined ? v(idx.PERTANYAAN) : '';
+            if (!pertanyaan) return; // skip header / kosong
+            parsed.push({
+              no: idx.NO !== undefined ? v(idx.NO) : String(i + 1),
+              pertanyaan,
+              a: idx.A !== undefined ? v(idx.A) : '',
+              b: idx.B !== undefined ? v(idx.B) : '',
+              c: idx.C !== undefined ? v(idx.C) : '',
+              d: idx.D !== undefined ? v(idx.D) : '',
+              e: idx.E !== undefined ? v(idx.E) : '',
+              f: idx.F !== undefined ? v(idx.F) : '',
+              jawaban: idx.JAWABAN !== undefined ? v(idx.JAWABAN).toUpperCase() : '',
+            });
+          });
+          if (!parsed.length) throw new Error('Tidak ada soal valid');
+          showToast('<i class="fas fa-cloud-arrow-down mr-2" style="color:var(--success)"></i>Soal dimuat dari Google Sheets', 3000);
+          return parsed;
+        } catch (e) {
+          console.warn('Gagal ambil Sheets:', e.message);
+          showToast('<i class="fas fa-triangle-exclamation mr-2" style="color:var(--gold)"></i>Menggunakan soal bawaan (offline)', 4000);
+          return local;
+        }
+      }
+
+      /* ==============================================================
+                     RUBY TEKS (FURIGANA)
+                     --------------------------------------------------------------
+                     Berlaku untuk pertanyaan & pilihan di semua file soal dan Sheets.
+                     Cara menulis di soalX.js (pilih salah satu):
+                       1) Singkat : {漢字|かんじ}
+                       2) HTML    : <ruby>漢字<rt>かんじ</rt></ruby>
+                     Salah tulis <tr> di dalam <ruby> otomatis dianggap <rt>.
+                     ============================================================== */
+      function formatRuby(text) {
+        return String(text ?? '')
+          .replace(/<ruby\b[^>]*>[\s\S]*?<\/ruby>/gi, (blok) => blok.replace(/<(\/?)(?:tr|rt)\b[^>]*>/gi, '<$1rt>'))
+          .replace(/[{｛]([^{}｛｝|｜<>]+)[|｜]([^{}｛｝|｜<>]+)[}｝]/g, '<ruby>$1<rp>(</rp><rt>$2</rt><rp>)</rp></ruby>');
+      }
+
+      // Teks polos (tanpa furigana & tag) untuk atribut aria-label
+      function plainText(text) {
+        return formatRuby(text)
+          .replace(/<(rt|rp)>[\s\S]*?<\/\1>/gi, '')
+          .replace(/<\/?[a-z][^>]*>/gi, '')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ==============================================================
+                     RENDER SOAL
+                     ============================================================== */
+      function renderQuestions() {
+        const box = document.getElementById('qContainer');
+        box.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        questions.forEach((q, i) => {
+          const opts = letters.map((l) => ({ letter: l, text: q[l.toLowerCase()] })).filter((o) => String(o.text ?? '').trim() !== '');
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.id = 'qc-' + q.no;
+          card.style.transitionDelay = i * 0.04 + 's';
+          card.innerHTML = `
+                              <div class="flex items-start gap-3 mb-4">
+                                  <span class="q-badge">${q.no}</span>
+                                  <h3 class="font-display text-lg font-bold leading-snug">${formatRuby(q.pertanyaan)}</h3>
+                              </div>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Soal ${q.no}">
+                                  ${opts
+                                    .map(
+                                      (o) => `
+                                      <button class="option-btn" data-q="${q.no}" data-v="${o.letter}"
+                                              role="radio" aria-checked="false" tabindex="0"
+                                              onclick="pickOption(this)"
+                                              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickOption(this)}"
+                                              aria-label="${o.letter}. ${plainText(o.text)}">
+                                          <span class="opt-letter">${o.letter}</span>
+                                          <span class="flex-1">${formatRuby(o.text)}</span>
+                                      </button>`,
+                                    )
+                                    .join('')}
+                              </div>`;
+          box.appendChild(card);
+        });
+
+        // Scroll-reveal
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('revealed');
+                obs.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -20px 0px' },
+        );
+        document.querySelectorAll('.q-card').forEach((c) => obs.observe(c));
+      }
+
+      /* ==============================================================
+                     PILIH OPSI
+                     ============================================================== */
+      function pickOption(btn) {
+        if (!testActive) return;
+        const qNo = btn.dataset.q;
+        const val = btn.dataset.v;
+        // Deselect semua opsi soal ini
+        document.querySelectorAll(`.option-btn[data-q="${qNo}"]`).forEach((b) => {
+          b.classList.remove('selected');
+          b.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-checked', 'true');
+        userAnswers[qNo] = val;
+        updateProgress();
+      }
+
+      /* ==============================================================
+                     PROGRESS
+                     ============================================================== */
+      function updateProgress() {
+        const n = Object.keys(userAnswers).length;
+        const t = questions.length;
+        document.getElementById('answeredN').textContent = n;
+        document.getElementById('progressFill').style.width = (n / t) * 100 + '%';
+      }
+
+      /* ==============================================================
+                     TIMER
+                     ============================================================== */
+      function startTimer() {
+        timeLeft = CONFIG.TIME_LIMIT * 60;
+        renderTimer();
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft <= 60) document.getElementById('timerBox').classList.add('timer-warn');
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showToast('<i class="fas fa-clock mr-2"></i>Waktu habis! Jawaban otomatis dikirim.', 4000);
+            submitTest();
+          }
+        }, 1000);
+      }
+      function renderTimer() {
+        const m = Math.max(0, Math.floor(timeLeft / 60));
+        const s = Math.max(0, timeLeft % 60);
+        const str = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        document.getElementById('timerTxt').textContent = str;
+        document.title = str + ' — Tes Online';
+      }
+
+      /* ==============================================================
+                     MULAI TES
+                     ============================================================== */
+      async function startTest() {
+        const nama = document.getElementById('namaInput').value.trim();
+        if (!nama) {
+          showToast('<i class="fas fa-user-slash mr-2" style="color:var(--danger)"></i>Masukkan nama Anda terlebih dahulu', 3000);
+          document.getElementById('namaInput').focus();
+          return;
+        }
+        if (!selectedSoal) {
+          showToast('<i class="fas fa-layer-group mr-2" style="color:var(--danger)"></i>Pilih soal yang akan dikerjakan terlebih dahulu', 3000);
+          document.getElementById('soalPicker').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const btn = document.getElementById('startBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memuat soal...';
+
+        let local;
+        try {
+          local = await loadSoalData(selectedSoal);
+        } catch (e) {
+          console.error(e);
+          showToast('<i class="fas fa-triangle-exclamation mr-2" style="color:var(--danger)"></i>Gagal memuat ' + selectedSoal.label + '. Periksa file soal.', 4000);
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-play mr-2"></i>Mulai Tes';
+          return;
+        }
+        questions = await fetchQuestions(selectedSoal, local);
+        userAnswers = {};
+        document.getElementById('soalLabelHdr').textContent = '· ' + selectedSoal.label;
+        document.getElementById('countShow').textContent = questions.length;
+        document.getElementById('totalN').textContent = questions.length;
+        document.getElementById('limitShow').textContent = CONFIG.TIME_LIMIT;
+        renderQuestions();
+
+        // Transisi hero → test
+        const hero = document.getElementById('heroSection');
+        hero.style.opacity = '0';
+        hero.style.transform = 'translateY(-28px)';
+        setTimeout(() => {
+          hero.style.display = 'none';
+          document.getElementById('testHeader').classList.add('visible');
+          document.getElementById('progressWrap').style.display = 'block';
+          document.getElementById('testSection').style.display = 'block';
+          startTimer();
+          testActive = true;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 420);
+      }
+
+      /* ==============================================================
+                     KONFIRMASI & SUBMIT
+                     ============================================================== */
+      function confirmSubmit() {
+        const n = Object.keys(userAnswers).length;
+        const t = questions.length;
+        document.getElementById('confirmMsg').textContent = `Anda menjawab ${n} dari ${t} soal.` + (n < t ? ` Masih ada ${t - n} soal belum dijawab.` : ' Semua soal sudah dijawab!');
+        document.getElementById('confirmModal').classList.add('visible');
+      }
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('visible');
+      }
+
+      function submitTest() {
+        if (!testActive) return;
+        testActive = false;
+        clearInterval(timerInterval);
+        closeConfirm();
+
+        let correct = 0,
+          wrong = 0,
+          empty = 0;
+        questions.forEach((q) => {
+          const u = userAnswers[q.no];
+          if (!u) empty++;
+          else if (u === q.jawaban) correct++;
+          else wrong++;
+        });
+        const total = questions.length;
+        const pct = Math.round((correct / total) * 100);
+        const nama = document.getElementById('namaInput').value.trim();
+        showResults(nama, correct, wrong, empty, total, pct);
+        saveResult(nama, correct, total, pct, selectedSoal ? selectedSoal.label : '');
+      }
+
+      /* ==============================================================
+                     TAMPILKAN HASIL
+                     ============================================================== */
+      function showResults(nama, correct, wrong, empty, total, pct) {
+        document.getElementById('resName').textContent = nama;
+        document.getElementById('resCorrect').textContent = correct;
+        document.getElementById('resWrong').textContent = wrong;
+        document.getElementById('resEmpty').textContent = empty;
+
+        // Warna ring
+        let ringColor = 'var(--danger)';
+        if (pct >= 80) ringColor = 'var(--success)';
+        else if (pct >= 60) ringColor = 'var(--gold)';
+
+        const circ = 339.292;
+        const ring = document.getElementById('scoreRing');
+        ring.style.stroke = ringColor;
+        ring.style.strokeDashoffset = circ; // reset
+        ring.style.transition = 'none';
+
+        document.getElementById('resultModal').classList.add('visible');
+
+        // Animasi setelah modal tampil
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            ring.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+            ring.style.strokeDashoffset = circ - (pct / 100) * circ;
+            animNum('scorePct', 0, pct, 1400, '%');
+          });
+        });
+
+        // Pembahasan
+        renderReview();
+      }
+
+      function animNum(id, from, to, dur, sfx) {
+        const el = document.getElementById(id);
+        const t0 = performance.now();
+        (function tick(now) {
+          const p = Math.min((now - t0) / dur, 1);
+          const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(from + (to - from) * e) + (sfx || '');
+          if (p < 1) requestAnimationFrame(tick);
+        })(t0);
+      }
+
+      /* ==============================================================
+                     PEMBAHASAN
+                     ============================================================== */
+      function renderReview() {
+        const box = document.getElementById('reviewBox');
+        box.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        questions.forEach((q) => {
+          const u = userAnswers[q.no];
+          const ok = u === q.jawaban;
+          const blank = !u;
+          const icon = blank ? '<i class="fas fa-minus-circle" style="color:var(--muted)"></i>' : ok ? '<i class="fas fa-circle-check" style="color:var(--success)"></i>' : '<i class="fas fa-circle-xmark" style="color:var(--danger)"></i>';
+
+          const div = document.createElement('div');
+          div.style.cssText = 'background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;padding:.85rem';
+
+          div.innerHTML = `
+                              <div class="flex items-start gap-2 mb-2 text-sm">${icon}<span class="font-display font-bold">${formatRuby(q.pertanyaan)}</span></div>
+                              <div class="grid grid-cols-2 gap-1">
+                                  ${letters
+                                    .filter((l) => String(q[l.toLowerCase()] ?? '').trim() !== '')
+                                    .map((l) => {
+                                      const txt = q[l.toLowerCase()];
+                                      let cls = 'option-btn';
+                                      let ico = '';
+                                      if (l === q.jawaban) {
+                                        cls += ' correct';
+                                        ico = ' <i class="fas fa-check text-[10px] ml-1" style="color:var(--success)"></i>';
+                                      }
+                                      if (l === u && !ok) {
+                                        cls += ' wrong';
+                                        ico = ' <i class="fas fa-xmark text-[10px] ml-1" style="color:var(--danger)"></i>';
+                                      }
+                                      return `<div class="${cls}" style="cursor:default;padding:.4rem .65rem;pointer-events:none;font-size:.82rem">
+                                          <span class="opt-letter" style="width:20px;height:20px;font-size:.65rem">${l}</span>
+                                          <span class="flex-1">${formatRuby(txt)}</span>${ico}</div>`;
+                                    })
+                                    .join('')}
+                              </div>`;
+          box.appendChild(div);
+        });
+      }
+
+      /* ==============================================================
+                     SIMPAN HASIL KE GOOGLE SHEETS
+                     ============================================================== */
+      async function saveResult(nama, skor, total, persentase, soal) {
+        if (!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL === 'MASUKKAN_URL_APPS_SCRIPT_ANDA') {
+          console.log('APPS_SCRIPT_URL belum dikonfigurasi — hasil hanya ditampilkan di layar.');
+          return;
+        }
+        try {
+          await fetch(CONFIG.APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nama, skor, total, persentase, soal }),
+          });
+          showToast('<i class="fas fa-cloud-arrow-up mr-2" style="color:var(--success)"></i>Hasil tersimpan di Google Sheets', 3000);
+        } catch (e) {
+          console.warn('Gagal simpan:', e);
+          showToast('<i class="fas fa-triangle-exclamation mr-2" style="color:var(--gold)"></i>Gagal menyimpan ke server', 4000);
+        }
+      }
+
+      /* ==============================================================
+                     TUTUP MODAL
+                     ============================================================== */
+      function closeResult() {
+        document.getElementById('resultModal').classList.remove('visible');
+      }
+
+      /* ==============================================================
+                     TOAST
+                     ============================================================== */
+      let toastTmr = null;
+      function showToast(html, dur) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMsg').innerHTML = html;
+        t.classList.add('show');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(() => t.classList.remove('show'), dur || 3000);
+      }
+
+      /* ==============================================================
+                     PREVENT PULL-TO-REFRESH ON MOBILE
+                     ============================================================== */
+      (function () {
+        let startY = 0;
+        document.addEventListener(
+          'touchstart',
+          function (e) {
+            startY = e.touches[0].clientY;
+          },
+          { passive: true },
+        );
+
+        document.addEventListener(
+          'touchmove',
+          function (e) {
+            const currentY = e.touches[0].clientY;
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            // If at top of page and pulling down, prevent default
+            if (scrollTop <= 0 && currentY > startY) {
+              e.preventDefault();
+            }
+          },
+          { passive: false },
+        );
+      })();
+
+      /* ==============================================================
+                     SAKURA PETALS
+                     ============================================================== */
+      function createPetals() {
+        const c = document.getElementById('petals');
+        const n = window.innerWidth < 768 ? 7 : 14;
+        for (let i = 0; i < n; i++) {
+          const p = document.createElement('div');
+          p.className = 'petal';
+          const s = 5 + Math.random() * 7;
+          p.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;background:rgba(217,64,64,${0.05 + Math.random() * 0.09});animation-duration:${10 + Math.random() * 14}s;animation-delay:${Math.random() * 11}s`;
+          c.appendChild(p);
+        }
+      }
+
+      /* ==============================================================
+                     KEYBOARD — Enter untuk mulai
+                     ============================================================== */
+      document.getElementById('namaInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startTest();
+      });
+
+      /* ==============================================================
+                     PILIHAN SOAL
+                     ============================================================== */
+      function renderSoalPicker() {
+        const box = document.getElementById('soalPicker');
+        box.innerHTML = '';
+        SOAL_LIST.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'soal-opt';
+          b.dataset.id = s.id;
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', 'false');
+          b.innerHTML = `<span class="soal-icon">${i + 1}</span>
+            <span class="flex-1"><span class="block font-semibold text-sm">${s.label}</span>${s.desc ? `<span class="block text-xs" style="color:var(--muted)">${s.desc}</span>` : ''}</span>
+            <i class="fas fa-circle-check" style="color:var(--accent);opacity:0" aria-hidden="true"></i>`;
+          b.addEventListener('click', () => selectSoal(s.id));
+          box.appendChild(b);
+        });
+      }
+
+      async function selectSoal(id) {
+        const soal = SOAL_LIST.find((s) => s.id === id);
+        if (!soal) return;
+        selectedSoal = soal;
+        document.querySelectorAll('.soal-opt').forEach((b) => {
+          const on = b.dataset.id === id;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+          b.querySelector('.fa-circle-check').style.opacity = on ? '1' : '0';
+        });
+        // Pratinjau jumlah soal
+        const cnt = document.getElementById('countShow');
+        cnt.textContent = '…';
+        try {
+          const data = await loadSoalData(soal);
+          if (selectedSoal === soal) cnt.textContent = data.length;
+        } catch (e) {
+          if (selectedSoal === soal) cnt.textContent = '?';
+        }
+      }
+
+      /* ==============================================================
+         MENU BELAJAR
+         ============================================================== */
+      let katAktif = 'Semua';
+      // Cari tanpa furigana, supaya kanji bisa ditemukan utuh. Bacaan kana juga bisa dicari.
+      function teksCari(t) {
+        return t.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '$1') + ' ' + t.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '$2');
+      }
+      function renderPola() {
+        const q = document.getElementById('cariPola').value.trim().toLowerCase();
+        const list = POLA_DATA.filter(
+          (p) =>
+            (katAktif === 'Semua' || p.kategori === katAktif) &&
+            (!q ||
+              teksCari([p.pola, p.arti, ...p.contoh.flat()].join(' '))
+                .toLowerCase()
+                .includes(q)),
+        );
+        document.getElementById('polaCount').textContent = list.length + ' pola';
+        document.getElementById('polaList').innerHTML =
+          list
+            .map(
+              (p) => `
+          <details class="pola"${q ? ' open' : ''}>
+            <summary><b>${formatRuby(p.pola)}</b><span>${p.arti}</span></summary>
+            ${p.contoh.map(([jp, id]) => `<div class="contoh" tabindex="0"><div class="jp" lang="ja">${formatRuby(jp)}</div><div class="id">${id}</div></div>`).join('')}
+          </details>`,
+            )
+            .join('') || '<p class="py-8 text-center" style="color:var(--fg-dim)">Tidak ada pola yang cocok. Coba kata lain atau pilih Semua.</p>';
+      }
+      function renderKategori() {
+        const box = document.getElementById('katBox');
+        ['Semua', ...new Set(POLA_DATA.map((p) => p.kategori))].forEach((k) => {
+          const b = document.createElement('button');
+          b.className = 'chip' + (k === katAktif ? ' on' : '');
+          b.textContent = k;
+          b.onclick = () => {
+            katAktif = k;
+            box.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b));
+            renderPola();
+          };
+          box.appendChild(b);
+        });
+      }
+      function toggleView(btn, cls) {
+        const hidden = document.getElementById('learnSection').classList.toggle(cls);
+        btn.classList.toggle('on', !hidden);
+        btn.setAttribute('aria-pressed', String(!hidden));
+      }
+      function openAll() {
+        const d = [...document.querySelectorAll('.pola')];
+        const buka = d.some((x) => !x.open);
+        d.forEach((x) => (x.open = buka));
+      }
+      function openLearn() {
+        document.getElementById('heroSection').style.display = 'none';
+        document.getElementById('learnSection').style.display = 'block';
+        window.scrollTo(0, 0);
+      }
+      function closeLearn() {
+        document.getElementById('learnSection').style.display = 'none';
+        document.getElementById('heroSection').style.display = '';
+        window.scrollTo(0, 0);
+      }
+
+      /* ==============================================================
+                     INIT
+                     ============================================================== */
+      renderSoalPicker();
+      createPetals();
+      [
+        ['soal1', 'Kanji dasar'],
+        ['soal2', 'Kanji lanjutan'],
+      ].forEach(([id, desc], i) => {
+        const soal = { id, label: 'Soal ' + (i + 1), desc, file: id + '.js', sheet: null };
+        loadSoalData(soal)
+          .then(() => {
+            SOAL_LIST.push(soal);
+            SOAL_LIST.sort((a, b) => a.id.localeCompare(b.id));
+            renderSoalPicker();
+            if (selectedSoal) selectSoal(selectedSoal.id);
+          })
+          .catch(() => {});
+      });
+      renderKategori();
+      renderPola();
+    </script>
+  </body>
+</html>
